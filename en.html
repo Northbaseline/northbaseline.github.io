@@ -1,17 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Northbaseline — AI agent workflow audit, AGENTS.md implementation, white-label for agencies</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --fg: #111827;
+    --muted: #4b5563;
+    --card: #f8f9fa;
+    --card-border: #e2e8f0;
+    --accent: #1e40af;
+    --accent-hover: #1e3a8a;
+    --cta-bg: #0f766e;
+    --cta-text: #ffffff;
+    --cta-hover: #0b5f65;
+    --header-border: #e2e8f0;
+    --lang-bg: #f1f5f9;
+    --switch-bg: #cbd5e1;
+  }
+  [data-theme="dark"] {
+    --bg: #020617;
+    --fg: #f1f5f9;
+    --muted: #94a3b8;
+    --card: #0f172a;
+    --card-border: #1e293b;
+    --accent: #14b8a6;
+    --accent-hover: #0d9488;
+    --cta-bg: #0f766e;
+    --cta-text: #ffffff;
+    --cta-hover: #0b5f65;
+    --header-border: #1e293b;
+    --lang-bg: #0f172a;
+    --switch-bg: #475569;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; background: var(--bg); color: var(--fg); line-height: 1.6; transition: background-color 0.25s ease, color 0.25s ease; }
+  .container { max-width: 880px; margin: 0 auto; padding: 0 1.25rem; }
+  .lang { text-align: right; font-size: 0.875rem; margin-bottom: 0.5rem; }
+  .lang a { color: var(--accent); text-decoration: none; margin-left: 0.6rem; font-weight: 600; transition: opacity 0.2s; }
+  .lang a:hover { opacity: 0.8; text-decoration: underline; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 0 1rem 0; border-bottom: 1px solid var(--header-border); }
+  .brand { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; color: var(--fg); text-decoration: none; }
+  .brand span { color: var(--accent); }
+  .controls { display: flex; align-items: center; gap: 0.5rem; }
+  .btn-link { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.875rem; padding: 0.35rem 0.6rem; border-radius: 6px; transition: background 0.2s, color 0.2s; }
+  .btn-link:hover { background: var(--lang-bg); color: var(--fg); }
+  .theme-switch { position: relative; display: inline-block; width: 34px; height: 20px; cursor: pointer; }
+  .theme-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--switch-bg); transition: 0.25s; border-radius: 20px; }
+  .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background-color: white; transition: 0.25s; border-radius: 50%; }
+  input:checked + .slider { background-color: var(--accent); }
+  input:checked + .slider:before { transform: translateX(14px); }
+  h1 { font-size: 1.9rem; margin-bottom: 0.25rem; font-weight: 700; line-height: 1.2; }
+  h2 { font-size: 1.05rem; margin-top: 1.25rem; color: var(--fg); border-bottom: 1px solid var(--card-border); padding-bottom: 0.35rem; }
+  ul { margin: 0.5rem 0 0.75rem 1.5rem; }
+  a { color: var(--accent); }
+  .subtitle { color: var(--muted); font-size: 1.05rem; margin-bottom: 2rem; }
+  .offers { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 2.5rem; }
+  .offer { border: 1px solid var(--card-border); border-radius: 10px; padding: 1.35rem 1.5rem; background: var(--card); transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s; }
+  .offer:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 8px 24px -6px rgba(0,0,0,0.08); }
+  .offer h3 { margin-top: 0; font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .offer p { color: var(--fg); margin-bottom: 0.85rem; }
+  .price { font-weight: 800; color: var(--accent); font-size: 1.05rem; margin-bottom: 0.85rem; }
+  .cta { display: inline-block; margin-top: 0.5rem; padding: 0.6rem 1.1rem; background: var(--cta-bg); color: var(--cta-text); text-decoration: none; border-radius: 6px; font-size: 0.95rem; font-weight: 600; transition: background 0.2s; }
+  .cta:hover { background: var(--cta-hover); }
+  footer { margin-top: 3rem; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--card-border); padding-top: 1rem; }
+  footer a { color: var(--accent); text-decoration: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+  @media (max-width: 560px) {
+    h1 { font-size: 1.5rem; }
+    .offer { padding: 1rem 1.15rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="lang"><a href="index.html">Polski</a> · <a href="ru.html">Русский</a></div>
+  <div class="topbar">
+    <a class="brand" href="index.html">Northbaseline<span>AI</span></a>
+    <div class="controls">
+      <label class="theme-switch">
+        <input type="checkbox" id="themeToggle">
+        <span class="slider"></span>
+        <span class="sr-only">Przełącz ciemny / jasny motyw</span>
+      </label>
+    </div>
+  </div>
 
-:root {
-  --bg: #f1f5f9;
-  --fg: #111827;
-  --muted: #4b5563;
-  --card: #f8f9fa;
-  --card-border: #e2e8f0;
-  --accent: #1e40af;
-  --accent-hover: #0b5f65;
-  --cta-bg: #0f766e;
-  --cta-text: #ffffff;
-  --cta-hover: #0b5f65;
-  --header-border: #e2e8f0;
-  --lang-bg: #f1f5f9;
-  --switch-bg: #cbd5e1;
-  --focus-ring: rgba(15, 118, 110, 0.4);
-}
+  <h1>Northbaseline — AI agent workflow audit, AGENTS.md implementation and white-label for agencies</h1>
+  <p class="subtitle">We work remotely — we agree on scope and timing before starting. Reply within 48 hours.</p>
+  <div class="offers">
+<section class="offer" data-offer-id="offer-1">
+  <h3>1. AI agent workflow audit (one repository)</h3>
+  <p>AGENTS.md/CLAUDE.md review, prompt and workflow risks, prioritized fixes. Report up to 3 pages, one revision, 30-minute text consultation. Report within 3 business days.</p>
+  <p class="price">Price: 200–300 PLN per audit (first audit promo: 150 PLN)</p>
+  <a class="cta" href="https://github.com/Northbaseline/agent-starter-pack/issues/new?title=Inquiry%3A%20AI%20agent%20workflow%20audit%20%28offer%201%29&body=I%27m%20writing%20about%20offer%201%20%28AI%20agent%20workflow%20audit%29.%0A%0ARepository%20to%20audit%3A%0A%0ARegards&labels=offer-1" target="_blank" rel="noopener">Order audit via GitHub</a>
+</section>
+
+<section class="offer" data-offer-id="offer-2">
+  <h3>2. White-label for agencies and consultants</h3>
+  <p>We deliver AI agent workflow audits under your brand — the client stays yours, the report looks like yours. No calls or meetings, text communication only. Fixed audit price.</p>
+  <p class="price">Price: from 210 PLN (white-label, individual quote)</p>
+  <a class="cta" href="https://github.com/Northbaseline/agent-starter-pack/issues/new?title=Inquiry%3A%20white-label%20%28offer%202%29&body=I%27m%20writing%20about%20offer%202%20%28white-label%20for%20agencies%29.%0A%0AAgency%20name%20and%20scope%3A%0A%0ARegards&labels=offer-2" target="_blank" rel="noopener">Ask about partnership via GitHub</a>
+</section>
+
+<section class="offer" data-offer-id="offer-3">
+  <h3>3. AGENTS.md and agent workflow implementation</h3>
+  <p>Ready-made AGENTS.md templates for web apps, CLI libraries and legacy repositories. Agent workflow configuration, prioritized fixes after the audit.</p>
+  <p class="price">Price: 120–250 PLN per implementation</p>
+  <a class="cta" href="https://github.com/Northbaseline/agent-starter-pack/issues/new?title=Inquiry%3A%20AGENTS.md%20implementation%20%28offer%203%29&body=I%27m%20writing%20about%20offer%203%20%28AGENTS.md%20implementation%29.%0A%0AProject%20type%20and%20scope%3A%0A%0ARegards&labels=offer-3" target="_blank" rel="noopener">Order implementation via GitHub</a>
+</section>
+</div>
+
+  <footer>
+    <p>We accept inquiries and orders via an issue in the <a href="https://github.com/Northbaseline/agent-starter-pack/issues">agent-starter-pack</a>.</p>
+    <p><a href="mailto:northbaseline@protonmail.com">Contact us via email</a> | <a href="https://useme.com/en/roles/contractor/northbaseline,549188/">Contact via Useme</a></p>
+    <p><a href="privacy.html">Polityka prywatności / Privacy / Конфиденциальность</a></p>
+  </footer>
+</div>
+<script>
+(function(){
+  const toggle = document.getElementById('themeToggle');
+  const stored = localStorage.getItem('theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  if (stored === 'dark' || (!stored && prefersDark)) {
+    document.documentElement.setAttribute('data-theme','dark'); toggle.checked = true;
+  }
+  toggle.addEventListener('change', function(){
+    if (this.checked) { document.documentElement.setAttribute('data-theme','dark'); localStorage.setItem('theme','dark'); }
+    else { document.documentElement.removeAttribute('data-theme'); localStorage.setItem('theme','light'); }
+  });
+})();
+</script>
+</body>
+</html>
